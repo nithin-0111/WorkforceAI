@@ -1,6 +1,6 @@
 # WorkforceAI
 
-WorkforceAI is a workforce management application. This repository currently contains the Milestone 1 foundation: a Next.js frontend shell and a FastAPI backend health endpoint. Database, authentication, workforce features, and AI functionality are intentionally outside this milestone.
+WorkforceAI is a workforce management application. The current foundation includes a Next.js frontend, a FastAPI backend, PostgreSQL-backed employee/department APIs, and cookie-based authentication with role authorization. Attendance, leave workflows, and AI functionality are not implemented yet.
 
 ## Prerequisites
 
@@ -10,7 +10,7 @@ WorkforceAI is a workforce management application. This repository currently con
 ## Local setup
 
 1. Copy `.env.example` to `.env` and set a local `POSTGRES_PASSWORD`.
-2. Copy `backend/.env.example` to `backend/.env`; use the same `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` values as the root `.env`.
+2. Copy `backend/.env.example` to `backend/.env`; use the same `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` values as the root `.env`. Replace `JWT_SECRET` with a random secret of at least 32 characters (for example, generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"`). Keep `AUTH_COOKIE_SECURE=false` only for local HTTP development; use `true` in production.
 3. Copy `frontend/.env.example` to `frontend/.env.local`.
 4. Start PostgreSQL (Docker Desktop with Compose v2 required):
 
@@ -27,7 +27,10 @@ WorkforceAI is a workforce management application. This repository currently con
    python -m pip install -e ".[test]"
    python -m alembic upgrade head
    python -m scripts.seed_data
+   python -m scripts.create_user --email admin@company.example.com --role ADMIN
    ```
+
+   The user command prompts for a password without placing it in shell history. Use `--role EMPLOYEE --employee-id <id>` to link an employee account to an existing employee record.
 
 6. Start the backend in another terminal:
 
@@ -48,6 +51,8 @@ WorkforceAI is a workforce management application. This repository currently con
 The frontend is served at `http://localhost:3000`. The API health endpoint is `http://localhost:8000/api/v1/health`; interactive API docs are available at `http://localhost:8000/docs`.
 
 The backend reads environment variables from `backend/.env` or the process environment. Next.js reads `frontend/.env.local`. `.env.example` files contain local setup placeholders; replace the database password before starting Compose.
+
+Authentication uses a short-lived JWT in an HTTP-only cookie. The frontend never writes tokens to Web Storage. Configure the frontend and API on the same site so the configured `SameSite=Lax` cookie can be sent with credentialed API requests. The API validates roles and a signed CSRF header/cookie pair for writes.
 
 The database container uses the persistent `workforceai_postgres_data` volume. Stop it with `docker compose down`; use `docker compose down -v` only when you intend to delete the local database volume and its data.
 

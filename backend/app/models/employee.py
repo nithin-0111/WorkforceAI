@@ -25,3 +25,4 @@ class Employee(Base):
 
     department: Mapped["Department"] = relationship(back_populates="employees")
     skills: Mapped[list["EmployeeSkill"]] = relationship(back_populates="employee", cascade="all, delete-orphan")
+    user: Mapped["User | None"] = relationship(back_populates="employee", uselist=False)

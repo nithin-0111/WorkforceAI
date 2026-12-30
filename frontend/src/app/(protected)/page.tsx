@@ -1,10 +1,12 @@
+import Link from "next/link";
+
 const sections = ["Overview", "Employees", "Departments", "Attendance", "Leave"];
 
 export default function Home() {
   return (
     <div className="shell">
       <aside className="sidebar">
-        <a className="brand" href="/">WorkforceAI</a>
+        <Link className="brand" href="/">WorkforceAI</Link>
         <nav aria-label="Main navigation">
           <p className="nav-label">Workspace</p>
           {sections.map((section, index) => (

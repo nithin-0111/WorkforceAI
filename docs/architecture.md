@@ -16,6 +16,14 @@ The backend separates:
 
 API route handlers delegate business operations to services. Services use repositories and injected SQLAlchemy sessions. The database is PostgreSQL in local Compose; tests inject a separate in-memory SQLite engine.
 
+## Authentication and authorization
+
+Users authenticate through `POST /api/v1/auth/login`. The API verifies an Argon2 password hash and places a short-lived, signed JWT in a `Secure` (when configured), `HttpOnly`, `SameSite=Lax` or `Strict` cookie. The browser never receives the JWT in JSON or stores it in Web Storage. `GET /api/v1/auth/me` resolves the cookie to an active user on each request. `POST /api/v1/auth/logout` expires the browser cookie; access tokens are otherwise stateless and expire after the configured lifetime.
+
+Unsafe requests also require a signed double-submit CSRF cookie/header pair (`X-CSRF-Token`). CORS uses an explicit origin allowlist with credentials enabled. The frontend requests the CSRF token, sends credentials on auth calls, and gates workspace routes against `/auth/me`; the API remains the authorization authority.
+
+Role checks live in reusable FastAPI dependencies and route/service guards. ADMIN has all current application access; HR can manage employee records and read departments; MANAGER can read workforce and department information; EMPLOYEE can read their linked employee profile and update only name, email, and skills on that profile. New users are provisioned with the interactive `scripts.create_user` command; passwords are not supplied as command-line arguments.
+
 ## Request flow
 
 ```text

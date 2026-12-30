@@ -8,6 +8,26 @@ Local development: `http://localhost:8000/api/v1`. FastAPI's interactive docs ar
 
 - `GET /health` — process health, returns `{"status":"ok","service":"workforceai-api"}`.
 
+## Authentication
+
+- `GET /auth/csrf` — sets the signed CSRF cookie and returns its matching token for the request header.
+- `POST /auth/login` — JSON body `{ "email": "...", "password": "..." }`; requires matching CSRF cookie and `X-CSRF-Token` header. Sets an HTTP-only JWT cookie and returns only safe user fields.
+- `GET /auth/me` — returns the current active user; `401` if missing or invalid session.
+- `POST /auth/logout` — requires matching CSRF header/cookie and expires both cookies; returns `204`.
+
+The auth cookie name, path, secure flag, same-site setting, and lifetime are environment-configured. Browser requests must include credentials. Password hashes and JWTs are never returned in JSON. Logout clears the browser cookie; an already copied JWT remains valid until its short expiration unless the associated account is deactivated.
+
+## Role access
+
+| Role | Current API access |
+| --- | --- |
+| ADMIN | All current employee and department endpoints |
+| HR | Employee create, update, and deactivate; employee and department reads |
+| MANAGER | Employee and department reads |
+| EMPLOYEE | Read linked employee profile; update own first name, last name, email, and skills |
+
+Unauthenticated requests receive `401`; authenticated users lacking permission receive `403`. All unsafe browser requests require CSRF validation.
+
 ## Employees
 
 - `POST /employees` — create an employee with optional skills; returns `201`.
