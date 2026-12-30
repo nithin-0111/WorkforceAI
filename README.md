@@ -9,18 +9,35 @@ WorkforceAI is a workforce management application. This repository currently con
 
 ## Local setup
 
-1. Copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to `frontend/.env.local`.
-2. Start the backend:
+1. Copy `.env.example` to `.env` and set a local `POSTGRES_PASSWORD`.
+2. Copy `backend/.env.example` to `backend/.env`; use the same `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` values as the root `.env`.
+3. Copy `frontend/.env.example` to `frontend/.env.local`.
+4. Start PostgreSQL (Docker Desktop with Compose v2 required):
+
+   ```powershell
+   docker compose up -d db
+   ```
+
+5. Install backend dependencies, apply the schema migration, and seed fictional data:
 
    ```powershell
    cd backend
    py -m venv .venv
    .\.venv\Scripts\Activate.ps1
-   python -m pip install -e .
-   uvicorn app.main:app --reload
+   python -m pip install -e ".[test]"
+   python -m alembic upgrade head
+   python -m scripts.seed_data
    ```
 
-3. In another terminal, start the frontend:
+6. Start the backend in another terminal:
+
+   ```powershell
+   cd backend
+   .\.venv\Scripts\Activate.ps1
+   python -m uvicorn app.main:app --reload
+   ```
+
+7. Start the frontend:
 
    ```powershell
    cd frontend
@@ -30,7 +47,16 @@ WorkforceAI is a workforce management application. This repository currently con
 
 The frontend is served at `http://localhost:3000`. The API health endpoint is `http://localhost:8000/api/v1/health`; interactive API docs are available at `http://localhost:8000/docs`.
 
-The backend reads environment variables from its working directory's `.env` file or the process environment. Next.js reads `frontend/.env.local`. Example files contain non-secret local defaults only.
+The backend reads environment variables from `backend/.env` or the process environment. Next.js reads `frontend/.env.local`. `.env.example` files contain local setup placeholders; replace the database password before starting Compose.
+
+The database container uses the persistent `workforceai_postgres_data` volume. Stop it with `docker compose down`; use `docker compose down -v` only when you intend to delete the local database volume and its data.
+
+Run backend tests (they use an isolated in-memory SQLite database and do not need Docker):
+
+```powershell
+cd backend
+python -m pytest
+```
 
 ## Project layout
 

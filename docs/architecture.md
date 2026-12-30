@@ -1,15 +1,25 @@
 # Architecture
 
-## Current foundation (Milestone 1)
+## Current foundation
 
-WorkforceAI uses a modular monolith. The Next.js App Router frontend lives in `frontend/`; the FastAPI application lives in `backend/`. The browser and frontend communicate with the backend over HTTP using the configured API base URL. The backend owns business logic and will own data access in later milestones.
+WorkforceAI is a modular monolith. The Next.js App Router frontend is in `frontend/`; the FastAPI application is in `backend/`. The frontend communicates with versioned backend HTTP APIs.
 
-The backend currently contains configuration and a versioned health route only. No database, authentication, employee operations, or AI code is present. Future modules should keep routes, services, schemas, repositories, and AI tools in separate packages as they are approved and implemented.
+The backend separates:
+
+- `app/api/routes`: HTTP routing and dependency declarations
+- `app/schemas`: Pydantic request and response validation
+- `app/services`: business rules and transaction coordination
+- `app/repositories`: SQLAlchemy query operations
+- `app/models`: SQLAlchemy persistence models
+- `app/db`: metadata, engine, and request-scoped sessions
+- `migrations`: Alembic revision history
+
+API route handlers delegate business operations to services. Services use repositories and injected SQLAlchemy sessions. The database is PostgreSQL in local Compose; tests inject a separate in-memory SQLite engine.
 
 ## Request flow
 
 ```text
-Browser -> Next.js frontend -> FastAPI /api/v1 routes -> (future service/repository modules)
+Browser -> Next.js -> FastAPI route -> service -> repository -> SQLAlchemy session -> PostgreSQL
 ```
 
-The LLM, when added in its approved milestone, must call allowlisted backend tools; it must not connect to the database or execute arbitrary SQL.
+The database is not exposed to the frontend. Future AI functionality must use controlled backend tools and must not access the database directly.

@@ -2,42 +2,45 @@
 
 ## Current milestone
 
-Milestone 1 — Project Foundation. Implementation is scaffolded; dependency installation and full framework builds remain unverified because package registry access failed in the execution environment.
+Milestone 2 — Database and Backend. Implementation and automated API/database tests are complete. PostgreSQL runtime setup, real migration application, and seeding against PostgreSQL are pending because Docker is not installed or available on PATH in the current environment.
 
 ## Completed
 
-- Inspected the empty repository and confirmed there were no existing project files or `AGENTS.md` instructions.
-- Added Next.js App Router and TypeScript frontend shell.
-- Added FastAPI application configuration and `GET /api/v1/health` route.
-- Added frontend/backend dependency manifests and environment examples.
-- Added root README, `.gitignore`, and all required project documentation.
+- Added Docker Compose PostgreSQL 16 service with required environment interpolation, health check, and persistent named volume.
+- Added environment-based database settings, SQLAlchemy session dependency, and PostgreSQL Psycopg driver.
+- Added Department, Employee, and EmployeeSkill SQLAlchemy models and initial Alembic migration.
+- Added Pydantic schemas, repository/service layers, employee CRUD/deactivation routes, and department retrieval routes.
+- Added idempotent seed script for 5 departments and 40 fictional employees with 80 skills.
+- Added isolated SQLite-backed API/database tests.
+- Updated README and architecture, database design, and API documentation.
 
-## Files changed
+## Files created or modified
 
-- `.gitignore`, `.env.example`, `README.md`
-- `frontend/package.json`, `frontend/tsconfig.json`, `frontend/next-env.d.ts`, `frontend/next.config.ts`, `frontend/eslint.config.mjs`, `frontend/src/app/globals.css`, `frontend/src/app/layout.tsx`, `frontend/src/app/page.tsx`
-- `backend/pyproject.toml`, `backend/.env.example`, `backend/app/__init__.py`, `backend/app/main.py`, `backend/app/core/__init__.py`, `backend/app/core/config.py`, `backend/app/api/__init__.py`, `backend/app/api/routes/__init__.py`, `backend/app/api/routes/health.py`
-- `docs/architecture.md`, `docs/database-design.md`, `docs/tech-stack-decisions.md`, `docs/api-documentation.md`, `docs/ai-workflow.md`, `docs/development-progress.md`, `docs/learning-log.md`
+- Root: `.env.example`, `docker-compose.yml`, `README.md`
+- Backend config: `backend/.env.example`, `backend/pyproject.toml`, `backend/alembic.ini`
+- Backend application: `backend/app/main.py`, `backend/app/core/config.py`, `backend/app/db/*`, `backend/app/models/*`, `backend/app/schemas/*`, `backend/app/repositories/*`, `backend/app/services/*`, `backend/app/api/routes/departments.py`, `backend/app/api/routes/employees.py`
+- Migrations and seed: `backend/migrations/env.py`, `backend/migrations/script.py.mako`, `backend/migrations/versions/0001_initial_schema.py`, `backend/scripts/seed_data.py`
+- Tests: `backend/tests/conftest.py`, `backend/tests/test_employees_api.py`
+- Docs: `docs/architecture.md`, `docs/database-design.md`, `docs/api-documentation.md`, `docs/development-progress.md`
 
 ## Checks and known issues
 
-- Node.js 22.18.0, npm 10.9.3, and Python 3.12.7 are available.
-- `npm view next version` failed with `EACCES` reaching `registry.npmjs.org`; frontend dependencies could not be installed or built.
-- FastAPI is not installed in the available Python environment; backend dependencies could not be installed or the HTTP route exercised.
-- Python AST syntax parsing passed for all 7 backend Python files. `compileall` could not write `__pycache__` in this managed workspace.
-- JSON parsing passed for `frontend/package.json` and `frontend/tsconfig.json`; TOML parsing passed for `backend/pyproject.toml`.
-- Git status inspection required an explicit per-command safe-directory override because the repository owner SID differs from the current process SID; no global Git configuration was changed.
-- The root `.env.example` is a template; the backend currently loads settings from process environment or a `.env` file in the backend working directory.
+- Installed backend editable package and dependencies: SQLAlchemy, Alembic, Psycopg binary, Pydantic Settings, email-validator, and pytest extras.
+- `python -m pytest -q -p no:cacheprovider`: 7 tests pass using in-memory SQLite.
+- Alembic offline SQL rendering passed for PostgreSQL dialect and initial migration.
+- Docker Compose YAML parsing passed; its PostgreSQL service references the persistent named volume.
+- Docker is not available in this environment. The PostgreSQL container was not started; no live PostgreSQL migration or database seed run was possible.
+- The environment blocks ordinary test temporary-file/socket setup; the passing test command required permission to use local test sockets and temp files.
 
-## Pending tasks
+## Database tables
 
-- Resolve package registry/network access, then install frontend and backend dependencies.
-- Run Next.js lint and production build.
-- Run an HTTP smoke check against `/api/v1/health` with Uvicorn running.
+`departments`, `employees`, and `employee_skills`, with unique constraints, foreign keys, check constraint, and lookup indexes defined by revision `0001_initial_schema`.
 
 ## Exact next steps
 
-1. Install dependencies with `cd frontend; npm install` and `cd backend; python -m pip install -e .`.
-2. Run `npm run lint` and `npm run build` in `frontend/`.
-3. Run `uvicorn app.main:app` from `backend/` and verify `GET http://localhost:8000/api/v1/health` returns the documented JSON.
-4. Update this file with actual results and wait for approval before starting Milestone 2.
+1. Install/start Docker Desktop with Compose v2.
+2. Copy `.env.example` to `.env`, set a local password, and copy `backend/.env.example` to `backend/.env` with matching database values.
+3. From the repository root run `docker compose up -d db`.
+4. From `backend/` run `python -m alembic upgrade head` and `python -m scripts.seed_data`.
+5. Start FastAPI and verify `/api/v1/health`, `/api/v1/departments`, and employee CRUD against PostgreSQL.
+6. Stop at Milestone 2; do not implement authentication or later milestones without approval.
