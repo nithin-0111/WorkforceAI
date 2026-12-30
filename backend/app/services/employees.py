@@ -29,8 +29,24 @@ class EmployeeService:
             self.db.rollback()
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Employee number, email, or skill already exists") from exc
 
-    def list(self, *, offset: int, limit: int, include_inactive: bool) -> list[Employee]:
-        return self.repository.list(offset=offset, limit=limit, include_inactive=include_inactive)
+    def list(
+        self,
+        *,
+        offset: int,
+        limit: int,
+        include_inactive: bool,
+        search: str | None = None,
+        department_id: int | None = None,
+        is_active: bool | None = None,
+    ) -> tuple[list[Employee], int]:
+        return self.repository.list(
+            offset=offset,
+            limit=limit,
+            include_inactive=include_inactive,
+            search=search,
+            department_id=department_id,
+            is_active=is_active,
+        )
 
     def get(self, employee_id: int) -> Employee:
         employee = self.repository.get(employee_id)

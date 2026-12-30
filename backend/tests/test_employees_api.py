@@ -117,3 +117,32 @@ def test_seed_is_fictional_and_idempotent(db_session):
     assert db_session.query(Department).count() == 5
     assert db_session.query(Employee).count() == 40
     assert db_session.query(EmployeeSkill).count() == 80
+
+
+def test_employee_directory_filters_and_total_header(client, db_session):
+    engineering = create_department(db_session)
+    sales = Department(name="Sales", description="Sales group")
+    db_session.add(sales)
+    db_session.flush()
+    db_session.add_all([
+        Employee(
+            employee_number="DIR-001", first_name="Jordan", last_name="Wells",
+            email="jordan.wells@example.com", job_title="Engineer", department_id=engineering.id,
+        ),
+        Employee(
+            employee_number="DIR-002", first_name="Jordan", last_name="Stone",
+            email="jordan.stone@example.com", job_title="Account Lead", department_id=sales.id,
+            is_active=False,
+        ),
+    ])
+    db_session.commit()
+
+    active = client.get("/api/v1/employees?search=Jordan&department_id=1&is_active=true&limit=1")
+    assert active.status_code == 200
+    assert active.headers["x-total-count"] == "1"
+    assert active.json()[0]["department_name"] == "Engineering"
+
+    inactive = client.get("/api/v1/employees?search=Jordan&is_active=false&include_inactive=true")
+    assert inactive.status_code == 200
+    assert inactive.headers["x-total-count"] == "1"
+    assert inactive.json()[0]["last_name"] == "Stone"

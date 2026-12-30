@@ -54,6 +54,7 @@ class EmployeeRead(BaseModel):
     email: EmailStr
     job_title: str
     department_id: int
+    department_name: str | None = None
     hire_date: date | None
     is_active: bool
     created_at: datetime

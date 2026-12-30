@@ -50,6 +50,8 @@ WorkforceAI is a workforce management application. The current foundation includ
 
 The frontend is served at `http://localhost:3000`. The API health endpoint is `http://localhost:8000/api/v1/health`; interactive API docs are available at `http://localhost:8000/docs`.
 
+After signing in, the protected workspace provides the workforce overview at `/`, employee search/filter/pagination at `/employees`, employee profiles at `/employees/{id}`, department counts at `/departments`, and department employee lists at `/departments/{id}`. Dashboard counts and lists are read from the authenticated backend APIs.
+
 The backend reads environment variables from `backend/.env` or the process environment. Next.js reads `frontend/.env.local`. `.env.example` files contain local setup placeholders; replace the database password before starting Compose.
 
 Authentication uses a short-lived JWT in an HTTP-only cookie. The frontend never writes tokens to Web Storage. Configure the frontend and API on the same site so the configured `SameSite=Lax` cookie can be sent with credentialed API requests. The API validates roles and a signed CSRF header/cookie pair for writes.

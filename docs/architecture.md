@@ -24,6 +24,10 @@ Unsafe requests also require a signed double-submit CSRF cookie/header pair (`X-
 
 Role checks live in reusable FastAPI dependencies and route/service guards. ADMIN has all current application access; HR can manage employee records and read departments; MANAGER can read workforce and department information; EMPLOYEE can read their linked employee profile and update only name, email, and skills on that profile. New users are provisioned with the interactive `scripts.create_user` command; passwords are not supplied as command-line arguments.
 
+## Workforce dashboard and directory
+
+The dashboard reads `GET /api/v1/dashboard/summary`, which returns SQL aggregate counts, active employee distribution by active department, and the five most recently created employee records. The employee directory requests server-filtered pages from `GET /api/v1/employees`; `X-Total-Count` provides an exact count for pagination. Filters are applied in repository queries, and profile/department pages use the existing employee and department APIs. The UI does not synthesize statistics or records.
+
 ## Request flow
 
 ```text

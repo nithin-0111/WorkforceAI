@@ -43,6 +43,14 @@ Employee fields include `employee_number`, `first_name`, `last_name`, `email`, `
 - `GET /departments?include_inactive=false` — list active departments and active employee counts.
 - `GET /departments/{department_id}` — retrieve one department and active employee count; returns `404` if missing.
 
+## Dashboard
+
+- `GET /dashboard/summary` — ADMIN, HR, and MANAGER only. Returns `total_employees` (all employee records), `active_employees`, `department_count` (active departments), active `distribution_by_department`, and up to five most recently created `recent_employees`.
+
+## Directory filters and pagination
+
+`GET /employees` keeps its existing list response and pagination parameters. Optional `search` matches employee first/last/full name, `department_id` filters to a department, and `is_active=true|false` selects a status. Without `is_active`, `include_inactive=false` keeps the existing active-only behavior. The response includes `X-Total-Count` for all rows matching the filters; browser CORS exposes this header to the frontend. Employee responses also include `department_name` in addition to the existing `department_id`.
+
 ## Validation and status codes
 
 Pydantic validates request bodies and query bounds. Invalid input returns `422`; duplicate employee number/email/skill constraints return `409`; missing resources return `404`; successful create returns `201`, and successful reads/updates/deactivation return `200`.

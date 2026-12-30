@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { AuthUser, getCurrentUser, logout } from "@/lib/auth";
+import WorkspaceShell from "@/components/workspace-shell";
 
 export default function AuthGate({ children }: Readonly<{ children: React.ReactNode }>) {
   const router = useRouter();
@@ -49,14 +50,8 @@ export default function AuthGate({ children }: Readonly<{ children: React.ReactN
 
   return (
     <>
-      <div className="session-strip">
-        <span>{user.email}<span className="session-role">{user.role}</span></span>
-        <button className="signout-button" disabled={signingOut} onClick={signOut}>
-          {signingOut ? "Signing out…" : "Sign out"}
-        </button>
-      </div>
       {error && <p className="session-error" role="alert">{error}</p>}
-      {children}
+      <WorkspaceShell user={user} signingOut={signingOut} onSignOut={signOut}>{children}</WorkspaceShell>
     </>
   );
 }

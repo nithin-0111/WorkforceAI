@@ -26,3 +26,7 @@ class Employee(Base):
     department: Mapped["Department"] = relationship(back_populates="employees")
     skills: Mapped[list["EmployeeSkill"]] = relationship(back_populates="employee", cascade="all, delete-orphan")
     user: Mapped["User | None"] = relationship(back_populates="employee", uselist=False)
+
+    @property
+    def department_name(self) -> str | None:
+        return self.department.name if self.department is not None else None

@@ -2,39 +2,39 @@
 
 ## Current milestone
 
-Milestone 3A — Authentication and Authorization. Backend auth, RBAC, frontend sign-in/out, protected workspace route, migration, and tests are implemented. The additive migration was applied successfully to the configured PostgreSQL database.
+Milestone 3B — Workforce Dashboard. Dashboard, employee directory/profile, and department views are implemented using authenticated backend data. No database schema migration or frontend dependency was required.
 
 ## Completed
 
-- Added `users` model with role constraint and optional one-to-one employee link.
-- Added additive Alembic revision `0002_users_auth`; it creates only the users table and does not modify employee, department, skill, or seed records.
-- Added Argon2 password hashing/verification, HS256 JWT issue/validation, configurable cookie settings, CSRF protection, and account provisioning CLI.
-- Added login, current-user, CSRF bootstrap, and logout endpoints.
-- Enforced role permissions on employee and department APIs; employee self-service is limited to their own profile fields.
-- Added responsive frontend login, cookie credential handling, session loading/errors, protected workspace gate, and logout.
-- Updated docs and setup instructions.
+- Added an aggregate dashboard API for total/active employees, active department count, active employee distribution, and recent employee additions.
+- Extended employee listing with server-side name search, department and status filters, pagination totals via `X-Total-Count`, preserving its list response format.
+- Added department name to employee responses for profile rendering without changing employee-role access to department list endpoints.
+- Replaced the project shell landing content with a live workforce overview and role-aware personal profile view.
+- Added employee directory, profile detail, department list, and department detail pages with loading, error, empty, filter, and pagination states.
+- Added shared workspace navigation and table/status/loading components. No fake records or hardcoded metric values are used.
 
 ## Files created or modified
 
-- Backend: `backend/pyproject.toml`, `backend/.env.example`, `backend/app/core/config.py`, `backend/app/core/security.py`, `backend/app/main.py`, `backend/app/api/dependencies.py`, `backend/app/api/routes/auth.py`, `backend/app/api/routes/employees.py`, `backend/app/api/routes/departments.py`, `backend/app/models/__init__.py`, `backend/app/models/employee.py`, `backend/app/models/user.py`, `backend/app/repositories/users.py`, `backend/app/services/auth.py`, `backend/app/schemas/auth.py`, `backend/migrations/versions/0002_users_auth.py`, `backend/scripts/create_user.py`, `backend/tests/conftest.py`, `backend/tests/test_auth.py`
-- Frontend: `frontend/eslint.config.mjs`, `frontend/src/lib/auth.ts`, `frontend/src/components/auth-gate.tsx`, `frontend/src/components/login-form.tsx`, `frontend/src/app/login/page.tsx`, `frontend/src/app/(protected)/layout.tsx`, `frontend/src/app/(protected)/page.tsx`, `frontend/src/app/page.tsx` (removed), `frontend/src/app/globals.css`
-- Docs: `README.md`, `docs/architecture.md`, `docs/database-design.md`, `docs/api-documentation.md`, `docs/development-progress.md`, `docs/learning-log.md`
+- Backend: `backend/app/api/routes/dashboard.py`, `backend/app/repositories/dashboard.py`, `backend/app/services/dashboard.py`, `backend/app/schemas/dashboard.py`, `backend/app/main.py`, `backend/app/api/routes/employees.py`, `backend/app/repositories/employees.py`, `backend/app/services/employees.py`, `backend/app/models/employee.py`, `backend/app/schemas/employee.py`, `backend/tests/test_auth.py`, `backend/tests/test_employees_api.py`
+- Frontend: `frontend/src/lib/auth.ts`, `frontend/src/components/auth-gate.tsx`, `frontend/src/components/workspace-shell.tsx`, `frontend/src/components/workforce-ui.tsx`, `frontend/src/app/(protected)/page.tsx`, `frontend/src/app/(protected)/employees/page.tsx`, `frontend/src/app/(protected)/employees/[id]/page.tsx`, `frontend/src/app/(protected)/departments/page.tsx`, `frontend/src/app/(protected)/departments/[id]/page.tsx`, `frontend/src/app/globals.css`
+- Docs: `README.md`, `docs/architecture.md`, `docs/api-documentation.md`, `docs/development-progress.md`, `docs/learning-log.md`
 
 ## Checks
 
-- Backend: 14 Pytest tests pass on SQLAlchemy 2.0.x with isolated in-memory SQLite.
-- Frontend: `npm.cmd run lint` passes; `npm.cmd run build` completes successfully.
-- Auth migration: offline PostgreSQL SQL rendering and live `alembic upgrade head` both succeeded. Alembic reported upgrade `0001_initial_schema -> 0002_users_auth`.
-- Docker is not available in this environment; the configured PostgreSQL service was already reachable and used for the migration.
+- `python -m pytest -q -p no:cacheprovider`: 17 passed, including existing authentication/employee tests and new dashboard/filter tests.
+- `npm.cmd run lint`: passed.
+- `npm.cmd run build`: passed. Routes built: `/`, `/employees`, `/employees/[id]`, `/departments`, `/departments/[id]`, and `/login`.
+- The database-backed API behavior was tested using isolated in-memory SQLite. Browser end-to-end interaction against the configured API was not run.
 
-## Environment variables
+## Backend API changes
 
-Required additions to `backend/.env`: `JWT_SECRET` (at least 32 random characters). Auth behavior is configured with `ACCESS_TOKEN_EXPIRE_MINUTES`, `AUTH_COOKIE_NAME`, `AUTH_CSRF_COOKIE_NAME`, `AUTH_COOKIE_PATH`, `AUTH_COOKIE_SECURE`, and `AUTH_COOKIE_SAMESITE`. Use `AUTH_COOKIE_SECURE=true` in production and keep frontend/API origins same-site for SameSite cookies.
+- Added `GET /api/v1/dashboard/summary`, restricted to ADMIN, HR, and MANAGER.
+- Extended `GET /api/v1/employees` with `search`, `department_id`, and `is_active` query filters plus `X-Total-Count`.
+- Added `department_name` to employee responses. Existing response bodies and routes remain available.
 
 ## Exact next steps
 
-1. Add a generated `JWT_SECRET` and auth cookie settings to the local ignored `backend/.env`.
-2. Confirm `python -m alembic current` reports `0002_users_auth` (the migration has already been applied to the configured database).
-3. Provision an initial administrator with `python -m scripts.create_user --email admin@company.example.com --role ADMIN`; the command prompts for a password.
-4. Start API/frontend and verify login, `/auth/me`, role access, and logout in the browser.
-5. Stop after Milestone 3A; do not add attendance, leave, or AI features here.
+1. Start the backend and frontend using the local setup commands in `README.md`.
+2. Sign in with an account provisioned through `scripts.create_user` and review dashboard counts against the database.
+3. Verify employee search, department/status filters, pagination, profile details, and department employee lists in the browser.
+4. Stop at Milestone 3B; do not add attendance, leave, or AI features here.

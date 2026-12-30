@@ -14,3 +14,10 @@
 - Cookie authentication uses a signed double-submit CSRF token for unsafe requests, explicit credentialed CORS origins, and configurable cookie flags.
 - Kept employee/department route shapes while enforcing roles in the API. Employee self-service uses an allowlist of profile fields.
 - The additive user migration keeps existing workforce records intact. Live PostgreSQL migration availability is recorded in the progress document.
+
+## Milestone 3B
+
+- Dashboard totals, active distribution, and recent additions come from one role-protected aggregate endpoint instead of frontend-derived sample data.
+- Kept the existing employee list JSON contract while adding optional server-side search/status/department filters and the `X-Total-Count` response header.
+- Added only `department_name` to employee responses so a linked employee can see the department on their own profile under the existing self-access policy.
+- Used a CSS distribution chart instead of adding a chart dependency; all visual values are sourced from API results.

@@ -212,3 +212,39 @@ def test_hr_can_manage_employees(anonymous_client, db_session):
         headers={"X-CSRF-Token": token},
     )
     assert response.status_code == 201
+
+
+def test_dashboard_summary_uses_database_aggregates(client, db_session):
+    engineering = Department(name="Engineering")
+    support = Department(name="Support")
+    db_session.add_all([engineering, support])
+    db_session.flush()
+    db_session.add_all([
+        Employee(
+            employee_number="DASH-001", first_name="Cameron", last_name="Vale",
+            email="cameron.vale@example.com", job_title="Engineer", department_id=engineering.id,
+        ),
+        Employee(
+            employee_number="DASH-002", first_name="Robin", last_name="Shaw",
+            email="robin.shaw@example.com", job_title="Support Specialist", department_id=support.id,
+            is_active=False,
+        ),
+    ])
+    db_session.commit()
+
+    response = client.get("/api/v1/dashboard/summary")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["total_employees"] == 2
+    assert body["active_employees"] == 1
+    assert body["department_count"] == 2
+    assert {row["department_name"]: row["employee_count"] for row in body["distribution_by_department"]} == {
+        "Engineering": 1,
+        "Support": 0,
+    }
+    assert len(body["recent_employees"]) == 2
+    assert all(item["department_name"] for item in body["recent_employees"])
+
+
+def test_dashboard_requires_managerial_role(anonymous_client):
+    assert anonymous_client.get("/api/v1/dashboard/summary").status_code == 401

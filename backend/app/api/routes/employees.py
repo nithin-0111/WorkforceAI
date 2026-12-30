@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_user, require_csrf, require_roles
@@ -28,12 +28,25 @@ def create_employee(payload: EmployeeCreate, db: DbSession):
 @router.get("", response_model=list[EmployeeRead])
 def list_employees(
     db: DbSession,
+    response: Response,
     offset: int = Query(default=0, ge=0),
     limit: int = Query(default=50, ge=1, le=100),
     include_inactive: bool = False,
+    search: str | None = Query(default=None, min_length=1, max_length=120),
+    department_id: int | None = Query(default=None, gt=0),
+    is_active: bool | None = None,
     _: User = Depends(require_roles(UserRole.ADMIN, UserRole.HR, UserRole.MANAGER)),
 ):
-    return EmployeeService(db).list(offset=offset, limit=limit, include_inactive=include_inactive)
+    employees, total = EmployeeService(db).list(
+        offset=offset,
+        limit=limit,
+        include_inactive=include_inactive,
+        search=search,
+        department_id=department_id,
+        is_active=is_active,
+    )
+    response.headers["X-Total-Count"] = str(total)
+    return employees
 
 
 @router.get("/{employee_id}", response_model=EmployeeRead)
